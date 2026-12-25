@@ -64,7 +64,7 @@ The forecast is modelled on a coarse grid, not measured on your street. This is 
 - **GitHub Pages:** hosting.
 - **Claude Code with AI agents:** wrote most of the code, copy and video under my direction and approval.
 - **Microsoft Edge text-to-speech, through the edge-tts package:** the video narration. It is a synthetic voice, not mine.
-- **playwright-core and ffmpeg:** recording and editing the video.
+- **playwright-core, ffmpeg and Pillow (Python):** recording and editing the video.
 - **Node.js:** running the tests.
 
 No template was used. No AI model runs inside the app. The project was started on 25 December 2026.

@@ -202,11 +202,13 @@ $('#search').addEventListener('submit', async e => {
   e.preventDefault();
   const q = $('#place').value.trim();
   if (!q) return;
+  const id = ++loadId; // if another place is picked while the search runs, drop the search
   try {
     const hit = (await getJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1`)).results?.[0];
+    if (id !== loadId) return;
     if (!hit) { $('#where').textContent = `No city found for “${q}”. Check the spelling or try a bigger place nearby.`; return; }
     await loadPlace({ name: [hit.name, hit.country].filter(Boolean).join(', '), lat: hit.latitude, lon: hit.longitude });
-  } catch { $('#where').textContent = 'City search could not be reached. Try again, or use the buttons above.'; }
+  } catch { if (id === loadId) $('#where').textContent = 'City search could not be reached. Try again, or use the buttons above.'; }
 });
 
 const first = PLACES[new URLSearchParams(location.search).get('place')] || PLACES.kl;
