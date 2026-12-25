@@ -31,7 +31,7 @@ form label { font-size: 14px; color: #d9ebe1; }
 .scale i { width: 150px; height: 12px; border-radius: 3px; background: linear-gradient(90deg, #7cc4e8, #a9d3dc 15%, #e3cf9a 35%, #d9a05b 55%, #a8643c); order: 1; }
 .scale span:nth-of-type(2) { order: 0; } .scale span:nth-of-type(3) { display: none; } .scale span:nth-of-type(4) { order: 2; }
 
-#facade, #inside { display: grid; grid-template-columns: repeat(24, 1fr); }
+#facade, #inside { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); }
 #facade { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .win { appearance: none; background: none; border: 0; padding: 0 clamp(1px, .28vw, 5px); display: block; text-align: center; }
 .sash { position: relative; display: block; height: clamp(130px, 19vw, 260px); border: clamp(2px, .28vw, 5px) solid #fff; border-radius: 40px 40px 3px 3px; overflow: hidden; background: var(--sky); box-shadow: 0 5px 0 #a5c4b3; transition: background .4s; }
@@ -93,7 +93,9 @@ a { color: inherit; }
 
 @media (max-width: 760px) {
   .win:not(:nth-child(4n+1)) b, .win small { visibility: hidden; }
-  .win { padding: 0 1px; } .win b { overflow: visible; font-size: 11px; }
+  .win { padding: 0 1px; min-width: 0; } .win b { font-size: 11px; width: 40px; text-align: left; }
+  .max { position: static; display: block; } figcaption em { margin-left: 8px; }
+  td:nth-child(2) { width: auto; } td:last-child { white-space: nowrap; }
   .sash { border-radius: 8px 8px 2px 2px; border-width: 1px; }
   .numbers { gap: 8px; } .numbers span { font-size: 14px; line-height: 1.25; }
   .lower { grid-template-columns: 1fr; }
