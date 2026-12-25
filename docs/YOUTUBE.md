@@ -9,7 +9,7 @@ On a smoky day, which hours should you open your windows? Crack a Window shows t
 Try it: https://harithnabilf.github.io/crack-a-window/
 Code: https://github.com/harithnabilf/crack-a-window
 
-Made by Harith Nabil for GenHacks, Healthcare & Environmental track, on 25 December 2026, with Claude Code and AI agents.
+Made by Harith Nabil for GenHacks, Healthcare & Environmental track, on 25 December 2026. AI tool used: Claude Code.
 
 Data: Open-Meteo Air Quality API (CC BY 4.0), using CAMS data from Copernicus / ECMWF. City search: Open-Meteo Geocoding API.
 

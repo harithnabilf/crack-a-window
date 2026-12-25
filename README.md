@@ -91,7 +91,7 @@ They include a full check of all 16,777,216 schedules for the New York day, writ
 
 ## How it was built
 
-Built on 25 December 2026 for GenHacks by Harith Nabil, a Year 1 Software Engineering undergraduate at UKM, Malaysia, working solo. Claude Code with AI agents wrote most of the code, copy and video under Harith's direction and approval. No AI model runs inside the app, and no template was used.
+Built on 25 December 2026 for GenHacks by Harith Nabil, a Year 1 Software Engineering undergraduate at UKM, Malaysia, working solo. AI tool used: Claude Code, for the code, copy and video. No AI model runs inside the app, and no template was used.
 
 ## License
 

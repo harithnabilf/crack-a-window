@@ -32,7 +32,7 @@ Try New York on 7 June 2023, a wildfire smoke day. With 2 people, 80 m³ and a 1
 
 ## How I built it
 
-It is plain HTML, CSS and JavaScript with no build step. PM2.5 comes from Open-Meteo. The room is a mass-balance model solved exactly for each hour, and the search runs in the browser. Every number in the model, with its source or a note saying it is an assumption, is in [docs/MODEL.md](https://github.com/harithnabilf/crack-a-window/blob/main/docs/MODEL.md). I directed Claude Code and AI agents, which wrote most of the code.
+It is plain HTML, CSS and JavaScript with no build step. PM2.5 comes from Open-Meteo. The room is a mass-balance model solved exactly for each hour, and the search runs in the browser. Every number in the model, with its source or a note saying it is an assumption, is in [docs/MODEL.md](https://github.com/harithnabilf/crack-a-window/blob/main/docs/MODEL.md).
 
 ## Challenges
 
@@ -62,7 +62,7 @@ The forecast is modelled on a coarse grid, not measured on your street. This is 
 - **Open-Meteo Geocoding API:** city search. CC BY 4.0, with location data from GeoNames.
 - **Google Fonts:** Bricolage Grotesque.
 - **GitHub Pages:** hosting.
-- **Claude Code with AI agents:** wrote most of the code, copy and video under my direction and approval.
+- **AI tool:** Claude Code, for the code, copy and video.
 - **Microsoft Edge text-to-speech, through the edge-tts package:** the video narration. It is a synthetic voice, not mine.
 - **playwright-core, ffmpeg and Pillow (Python):** recording and editing the video.
 - **Node.js:** running the tests.
