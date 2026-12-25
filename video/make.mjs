@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.dirname(HERE);
 const OUT = path.join(HERE, 'out'), VO = path.join(HERE, 'vo'), FR = path.join(OUT, 'frames');
-const PW = process.env.PLAYWRIGHT_CORE || 'C:/Users/User/Documents/Claude/IlmuHack/video/node_modules/playwright-core';
+const PW = process.env.PLAYWRIGHT_CORE || 'playwright-core';
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const LOCK = path.resolve(ROOT, '..', '.render.lock');
 const S = JSON.parse(fs.readFileSync(path.join(HERE, 'script.json'), 'utf8'));
@@ -20,14 +20,17 @@ const freeGB = () => +execSync('powershell -NoProfile -Command "(Get-CimInstance
 fs.mkdirSync(FR, { recursive: true }); fs.mkdirSync(VO, { recursive: true });
 
 async function locked(fn) {
-  for (let i = 0; ; i++) {
-    try { fs.mkdirSync(LOCK); break; } catch { if (i > 100) throw new Error('render lock busy'); if (i % 5 === 0) console.log('waiting for lock'); await sleep(3000); }
+  // Poll for the shared lock; give it straight back if memory is short.
+  const until = Date.now() + 8 * 60e3;
+  for (;;) {
+    let got = false;
+    try { fs.mkdirSync(LOCK); got = true; } catch {}
+    if (got) { const g = freeGB(); if (g > 1) { console.log('locked, free GB', g.toFixed(2)); break; } fs.rmdirSync(LOCK); console.log('low memory', g.toFixed(2)); await sleep(2000); }
+    if (Date.now() > until) throw new Error('lock or memory not available');
+    await sleep(300);
   }
   const t = Date.now();
-  try {
-    for (let i = 0; ; i++) { const g = freeGB(); if (g > 1) { console.log('free GB', g.toFixed(2)); break; } if (i > 12) throw new Error('low memory ' + g); console.log('low memory', g.toFixed(2)); await sleep(3000); }
-    return await fn();
-  } finally { try { fs.rmdirSync(LOCK); } catch {} console.log('lock held s', ((Date.now() - t) / 1000).toFixed(1)); }
+  try { return await fn(); } finally { try { fs.rmdirSync(LOCK); } catch {} console.log('lock held s', ((Date.now() - t) / 1000).toFixed(1)); }
 }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
@@ -57,7 +60,7 @@ async function withPage(size, fn) {
 
 const state = page => page.evaluate(() => {
   const s = window.CAW.state(), t = q => document.querySelector(q)?.textContent.trim().replace(/\s+/g, ' ');
-  return { place: s.place?.key || s.place?.name || s.place, plan: Array.from(s.plan || []).join(''), avg: s.sim?.avgPm, peak: s.sim?.peakCo2, stuffy: s.sim?.stuffyHours, open: s.sim?.openHours,
+  return { place: s.place?.key || s.place?.name || s.place, plan: Array.from(s.plan || []).join(''), avg: s.sim?.avgPm, peak: s.sim?.peakCo2, stuffy: s.sim?.stuffyHours, open: s.sim?.openHours, where: document.querySelector('#where')?.textContent,
     dom: { avg: t('#avg'), peak: t('#peak'), stuffy: t('#stuffy'), plan: t('#plantext'), people: document.querySelector('#people')?.value, size: document.querySelector('#size')?.value, limit: document.querySelector('#limit')?.value } };
 });
 
@@ -74,6 +77,7 @@ async function glide(page, x, y, ms = 700) {
 const mid = async (page, sel) => { const b = await page.locator(sel).first().boundingBox(); if (!b) throw new Error('no box ' + sel); return [b.x + b.width / 2, b.y + b.height / 2]; };
 async function press(page, sel, ms = 700) { await glide(page, ...(await mid(page, sel)), ms); await sleep(120); await page.mouse.down(); await sleep(90); await page.mouse.up(); }
 
+const scroll = (page, y, ms = 800) => page.evaluate(([y, ms]) => new Promise(ok => { const a = scrollY, t0 = performance.now(); (function f(t) { const u = Math.min(1, Math.max(0, (t - t0) / ms)), e = u < 0.5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2; scrollTo(0, a + (y - a) * e); u < 1 ? requestAnimationFrame(f) : ok(); })(t0); }), [y, ms]);
 const DRAG = [6, 8];
 const win = h => `#facade .win[data-h="${h}"]`;
 async function dragWindows(page, slow = 1) {
@@ -85,24 +89,25 @@ async function dragPeople(page, to, slow = 1) {
   const r = await page.evaluate(() => { const e = document.querySelector('#people'), b = e.getBoundingClientRect(); return { x: b.x, y: b.y + b.height / 2, w: b.width, h: b.height, min: +e.min || 0, max: +e.max || 100, v: +e.value }; });
   const T = 18, at = v => r.x + T / 2 + (r.w - T) * (v - r.min) / (r.max - r.min);
   await glide(page, at(r.v), r.y, 800 * slow); await sleep(150 * slow); await page.mouse.down(); await glide(page, at(to), r.y, 700 * slow); await page.mouse.up();
+  if (await page.evaluate(() => +document.querySelector('#people').value) !== to) { console.log('slider drag missed, using arrow keys'); await page.focus('#people'); for (let i = r.v; i < to; i++) await page.keyboard.press('ArrowRight'); }
 }
 
 const acts = {
-  intro: async (p, sec) => { const a = await mid(p, win(3)), b = await mid(p, win(20)); await sleep(1500); await glide(p, a[0], a[1] + 40, 1600); await glide(p, b[0], b[1] + 40, Math.max(1500, (sec - 4.5) * 1000)); },
-  open: async (p) => { await sleep(2300); await press(p, '#open-all', 800); },
-  shut: async (p) => { await sleep(100); await press(p, '#shut-all', 600); },
-  drag: async (p) => { await sleep(100); await dragWindows(p); },
-  best: async (p) => { await sleep(200); await press(p, '#best', 900); },
-  result: async (p) => { await sleep(1500); await glide(p, ...(await mid(p, '#avg')), 900); },
-  people: async (p) => { await dragPeople(p, 3); },
-  kl: async (p) => { await sleep(100); await press(p, '#chips button[data-place="kl"]', 800); await sleep(1500); await press(p, '#best', 700); },
-  limits: async (p) => { await sleep(600); await glide(p, 1500, 700, 1200); },
+  intro: async (p, sec) => { await sleep(1800); const a = await mid(p, win(3)), b = await mid(p, win(20)); await glide(p, a[0], a[1] + 40, 1500); await glide(p, b[0], b[1] + 40, Math.max(1500, (sec - 4.6) * 1000)); },
+  open: async p => { await scroll(p, 200); await sleep(1300); await press(p, '#open-all', 800); await sleep(900); await glide(p, ...(await mid(p, '#avg')), 800); },
+  shut: async p => { await press(p, '#shut-all', 600); await sleep(3400); await glide(p, ...(await mid(p, '#stuffy')), 900); },
+  drag: async p => { await dragWindows(p); await sleep(700); await glide(p, 1240, 640, 900); },
+  best: async p => { await sleep(200); await press(p, '#best', 900); },
+  result: async p => { await sleep(1700); await glide(p, ...(await mid(p, '#stuffy')), 900); await sleep(300); await glide(p, ...(await mid(p, '#avg')), 700); await sleep(600); await scroll(p, 430, 800); },
+  people: async p => { await scroll(p, 330, 500); await dragPeople(p, 3); },
+  kl: async p => { await scroll(p, 0, 600); await press(p, '#chips button[data-place="kl"]', 700); await sleep(400); await glide(p, 1500, 640, 900); },
+  limits: async p => { await sleep(600); await glide(p, 1300, 760, 1200); },
 };
 
 const overlay = () => {
   const d = document.createElement('div'); d.id = '__ov';
   d.innerHTML = `<style>
-   #__cap{position:fixed;left:0;right:0;bottom:0;min-height:84px;box-sizing:border-box;z-index:99998;background:#10151d;color:#fff;font:600 30px/1.3 "Segoe UI",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px 60px;pointer-events:none}
+   #__cap{position:fixed;left:0;right:0;bottom:0;min-height:84px;box-sizing:border-box;z-index:99998;background:#10151d;color:#fff;font:600 28px/1.3 "Segoe UI",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px 60px;pointer-events:none}
    #__cur{position:fixed;left:0;top:0;z-index:99999;pointer-events:none;width:34px;height:34px;transform:translate(1500px,700px);filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
    #__cur.dn svg{transform:scale(.82);transform-origin:3px 3px}
    #__end{position:fixed;inset:0;z-index:100000;background:#10151d;color:#fff;font-family:"Segoe UI",system-ui,sans-serif;display:none;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center}
@@ -175,13 +180,25 @@ if (mode === 'tts') {
     console.log('frames', frames.length, 'total', total.toFixed(1)); for (const x of log) console.log(JSON.stringify(x));
   }));
 } else if (mode === 'encode') {
-  const { frames, t0, offs, total } = JSON.parse(fs.readFileSync(path.join(OUT, 'take.json'), 'utf8'));
+  const take = JSON.parse(fs.readFileSync(path.join(OUT, 'take.json'), 'utf8')), { t0, offs } = take;
+  // The new plan for three people finishes opening just as the page scrolls up, so keep its caption
+  // through the scroll, hold the full wall for a moment, then start the Kuala Lumpur line.
+  const k = S.lines.findIndex(l => l.act === 'kl'), at = offs[k], SCROLL = 0.72, HOLD = 1.5, HOLD2 = 0.7;
+  const idx = take.frames.map((x, i) => [i, x.t - t0]).filter(([, t]) => t >= at - 0.03 && t < at + SCROLL).map(([i]) => i);
+  run('python', [path.join(HERE, 'capfix.py'), FR, take.frames[idx[0] - 1].f, String(idx[0]), String(idx.at(-1))]);
+  const next = offs[k + 1] - 0.01, shift = t => (t >= at + SCROLL ? HOLD : 0) + (t >= next ? HOLD2 : 0);
+  for (const x of take.frames) x.t += shift(x.t - t0);
+  offs[k] = at + SCROLL + HOLD; for (let i = k + 1; i < offs.length; i++) offs[i] += HOLD + HOLD2;
+  const total = take.total + HOLD + HOLD2, endAt = take.endAt + HOLD + HOLD2;
+  console.log('hold frame', take.frames[idx.at(-1)].f);
+  run('python', [path.join(HERE, 'endcard.py'), path.join(FR, 'end.jpg')]);
+  const frames = [...take.frames.filter(x => x.t < t0 + endAt), { f: 'end.jpg', t: t0 + endAt }];
   let list = 'ffconcat version 1.0\n';
   frames.forEach((x, i) => { const n = i + 1 < frames.length ? frames[i + 1].t : t0 + total; list += `file 'frames/${x.f}'\nduration ${Math.max(0.001, n - x.t).toFixed(4)}\n`; });
   list += `file 'frames/${frames.at(-1).f}'\n`; fs.writeFileSync(path.join(OUT, 'list.ffconcat'), list);
   const vo = [...S.lines.map(l => l.id), 'end'].flatMap(id => ['-i', path.join(VO, id + '.mp3')]);
   const mix = offs.map((o, i) => `[${i + 1}:a]adelay=${Math.round(o * 1000)}:all=1[a${i}]`).join(';') + ';' + offs.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${offs.length}:normalize=0,apad,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[a]`;
-  await locked(async () => run('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(OUT, 'list.ffconcat'), ...vo, '-filter_complex', `[0:v]fps=30,scale=1920:1080,format=yuv420p[v];${mix}`, '-map', '[v]', '-map', '[a]', '-t', total.toFixed(2),
-    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-maxrate', '780k', '-bufsize', '3000k', '-profile:v', 'high', '-threads', '4', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', path.join(OUT, 'demo.mp4')]));
+  await locked(async () => run('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(OUT, 'list.ffconcat'), ...vo, '-filter_complex', `[0:v]fps=30,scale=1920:1080:in_range=pc:out_range=tv,format=yuv420p[v];${mix}`, '-map', '[v]', '-map', '[a]', '-t', total.toFixed(2),
+    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-maxrate', '780k', '-bufsize', '3000k', '-profile:v', 'high', '-color_range', 'tv', '-threads', '4', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', path.join(OUT, 'demo.mp4')]));
   console.log(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration,size:stream=codec_name,width,height,pix_fmt,r_frame_rate', '-of', 'compact', path.join(OUT, 'demo.mp4')]));
 } else console.log('usage: node video/make.mjs tts|preflight|record|encode');
