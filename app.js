@@ -152,19 +152,23 @@ function refresh() {
 }
 
 // ---------- input ----------
-let paint = null;
+let paint = null, lastHour = 0;
 const setHour = (h, v) => { if (S.plan[h] !== v) { S.plan[h] = v; S.mode = 'mine'; render(); } };
 facade.addEventListener('pointerdown', e => {
   const w = e.target.closest('.win');
   if (!w || !S.outdoor.length) return;
   if (e.target.hasPointerCapture?.(e.pointerId)) e.target.releasePointerCapture(e.pointerId);
   paint = S.plan[+w.dataset.h] ? 0 : 1;
-  setHour(+w.dataset.h, paint);
+  lastHour = +w.dataset.h;
+  setHour(lastHour, paint);
 });
 addEventListener('pointermove', e => {
   if (paint === null) return;
   const w = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.win');
-  if (w) setHour(+w.dataset.h, paint);
+  if (!w) return;
+  // A quick drag jumps over windows between two events, so fill in everything it passed.
+  const to = +w.dataset.h, step = Math.sign(to - lastHour);
+  while (lastHour !== to) { lastHour += step; setHour(lastHour, paint); }
 });
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { paint = null; });
 // Enter and Space arrive as a click with no pointer behind it.

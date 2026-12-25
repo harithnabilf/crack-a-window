@@ -12,33 +12,33 @@
 ---
 
 It is a smoky day and the room is getting stuffy. Which hours should you open the windows?
-Drag across 24 shuttered windows, one per hour, and watch the modelled PM2.5 and CO2 in your room change as you open and shut them.
+Drag across 24 shuttered windows, one per hour, and watch the modelled PM2.5 and CO₂ in your room change as you open and shut them.
 
 ## Inspiration
 
-In some years, smoke from land and forest fires in the region brings haze to Malaysia, and the usual advice is to shut the windows. But people in a shut room keep breathing out CO2, and the air goes stale. An air quality number tells you how bad it is outside. I wanted something that helps you pick the hours.
+In some years, smoke from land and forest fires in the region brings haze to Malaysia, and the usual advice is to shut the windows. But people in a shut room keep breathing out CO₂, and the air goes stale. The [US EPA's wildfire smoke guidance](https://www.epa.gov/emergencies-iaq/wildfires-and-indoor-air-quality-iaq) also says to air out your home when the air improves, even for a while. An air quality number tells you how bad it is outside. I wanted something that helps you pick the hours.
 
 ## What it does
 
-Each window is one of the next 24 hours, and the sky behind it is tinted by that hour's outdoor PM2.5 forecast. You set the people, the room size and the CO2 level you call stuffy. Kuala Lumpur loads first, and you can search for any city.
+Each window is one of the next 24 hours, and the sky behind it is tinted by that hour's outdoor PM2.5 forecast. You set the people, the room size and the CO₂ level you call stuffy. Kuala Lumpur loads first, and you can search for any city.
 
 "Find the best hours" gives the schedule with the fewest hours above your stuffy line, then the lowest average indoor PM2.5.
 
-Try New York on 7 June 2023, a wildfire smoke day. With 2 people, 80 m3 and a 1200 ppm line, the model gives:
+Try New York on 7 June 2023, a wildfire smoke day. With 2 people, 80 m³ and a 1200 ppm line, the model gives:
 
-- **Shut all day:** 28.6 ug/m3 indoors on average, but 22 of 24 hours above the line.
-- **Open all day:** 56.7 ug/m3, none above.
-- **Best schedule, 6 hours open:** 39.3 ug/m3, none above.
+- **Shut all day:** 28.6 µg/m³ indoors on average, but 22 of 24 hours above the line.
+- **Open all day:** 56.7 µg/m³, none above.
+- **Best schedule, 6 hours open:** 39.3 µg/m³, none above.
 
 ## How I built it
 
-It is plain HTML, CSS and JavaScript with no build step. PM2.5 comes from Open-Meteo. The room is a mass-balance model solved exactly for each hour, and the search runs in the browser. I directed Claude Code and AI agents, which wrote most of the code.
+It is plain HTML, CSS and JavaScript with no build step. PM2.5 comes from Open-Meteo. The room is a mass-balance model solved exactly for each hour, and the search runs in the browser. Every number in the model, with its source or a note saying it is an assumption, is in [docs/MODEL.md](https://github.com/harithnabilf/crack-a-window/blob/main/docs/MODEL.md). I directed Claude Code and AI agents, which wrote most of the code.
 
 ## Challenges
 
 There are 16,777,216 ways to open or shut 24 windows. The search walks them as a tree and drops a branch only when it cannot beat the best schedule found so far, so the answer is exact.
 
-PM2.5 and CO2 also have different units, so one combined score would hide a choice. The search ranks them instead, and you set the CO2 line.
+PM2.5 and CO₂ also have different units, so one combined score would hide a choice. The search ranks them instead, and you set the CO₂ line.
 
 ## Accomplishments
 
