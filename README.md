@@ -30,7 +30,9 @@ There are 2^24 = 16,777,216 ways to open or shut 24 windows. The search ranks th
 1. fewest hours that end above your CO2 line;
 2. then the lowest average indoor PM2.5.
 
-It walks the schedules as a tree, one hour per level. At each step it works out the least PM2.5 the remaining hours could possibly add. If that cannot beat the best full schedule found so far, it drops the branch. Nothing that could win is dropped, so the answer is the same as checking every schedule. It runs in your browser.
+If the room is so crowded that even open windows go over your line, the page shows open all day instead, because sealing that room would be the worst advice.
+
+The search walks the schedules as a tree, one hour per level. At each step it works out the least PM2.5 the remaining hours could possibly add. If that cannot beat the best full schedule found so far, it drops the branch. Nothing that could win is dropped, so the answer is the same as checking every schedule. It runs in your browser.
 
 For the saved New York day with the default settings:
 

@@ -4,7 +4,7 @@
 
 **Description:**
 
-On a smoky day, which hours should you open your windows? Crack a Window shows the next 24 hours as 24 shuttered windows. Drag across them to open or shut each hour and see the modelled PM2.5 and CO2 in the room change. "Find the best hours" searches all 16,777,216 open and shut schedules in your browser.
+On a smoky day, which hours should you open your windows? Crack a Window shows the next 24 hours as 24 shuttered windows. Drag across them to open or shut each hour and see the modelled PM2.5 and CO2 in the room change. "Find the best hours" finds the best of all 16,777,216 open and shut schedules, right in your browser.
 
 Try it: https://harithnabilf.github.io/crack-a-window/
 Code: https://github.com/harithnabilf/crack-a-window

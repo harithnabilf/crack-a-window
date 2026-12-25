@@ -31,22 +31,26 @@ async function liveForecast(lat, lon) {
   return { time, pm2_5 };
 }
 
+let loadId = 0;
 async function loadPlace(place) {
+  const id = ++loadId; // a newer choice wins over a slower, older one
   $('#where').textContent = `Loading ${place.name}`;
   let d, source;
   if (place.archive) {
     d = (await getSamples())[place.archive];
-    source = 'archived model data for the day wildfire smoke reached the city';
+    source = 'archived model data for the day wildfire smoke reached the city (hours in UTC-5)';
   } else {
     try {
       d = await liveForecast(place.lat, place.lon);
       source = 'live forecast, next 24 hours';
     } catch (e) {
+      if (id !== loadId) return false;
       if (!place.sample) { $('#where').textContent = `Could not load ${place.name}. ${e.message}. Still showing the previous place.`; return false; }
       d = (await getSamples())[place.sample];
       source = 'saved forecast from 25 Dec 2026, because the live one could not be reached';
     }
   }
+  if (id !== loadId) return false;
   Object.assign(S, { place: place.name, times: d.time, outdoor: d.pm2_5, source });
   $('#where').textContent = `${place.name}: ${source}`;
   document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', PLACES[b.dataset.place] === place));
@@ -88,12 +92,15 @@ function labelWindows() {
 const params = () => ({ people: +$('#people').value, volume: +$('#size').value, limit: +$('#limit').value });
 
 function planSentence(plan) {
-  const st = openStretches(plan);
-  if (!st.length) return S.sim.stuffyHours ? `Shut for all 24 hours: least smoke, but the air is stuffy for ${S.sim.stuffyHours} of them.` : 'Keep the windows shut for all 24 hours.';
-  if (st.length === 1 && st[0][1] - st[0][0] === 24) return 'Open for all 24 hours: fresh air, and all the smoke that comes with it.';
+  const st = openStretches(plan), stuffy = S.sim.stuffyHours;
+  const smoky = plan.filter((v, i) => v && S.outdoor[i] > 55).length;
+  const warn = smoky ? ` Outdoor PM2.5 is above 55 µg/m³ in ${smoky} of the open hours. If officials say keep windows shut, keep them shut.` : '';
+  const still = stuffy ? ` Still over your stuffy line for ${stuffy} of 24 hours.` : '';
+  if (!st.length) return stuffy ? `Shut for all 24 hours: less smoke gets in, but the air is stuffy for ${stuffy} of them.` : 'Keep the windows shut for all 24 hours.';
+  if (st.length === 1 && st[0][1] - st[0][0] === 24) return `Open for all 24 hours: the lowest CO₂, and all the outdoor PM2.5 that comes with it.${still}${warn}`;
   const at = i => clock(hourOf(S.times[0]) + i);
   const list = st.map(([a, b]) => `${at(a)} to ${at(b)}`);
-  return `Open ${list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list.at(-1) : list[0]}. Shut the rest.`;
+  return `Open ${list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list.at(-1) : list[0]}. Shut the rest.${still}${warn}`;
 }
 
 // Each hour is a 100-unit column, so the charts line up with the windows above them.
@@ -142,17 +149,24 @@ function render(stagger = false) {
 function refresh() {
   const p = params(), t = performance.now();
   S.best = bestPlan(S.outdoor, p);
+  // If even open windows cannot keep this room under the line, "least smoke" would mean sealing a crowded room.
+  const allOpen = Array(24).fill(1);
+  const crowded = simulate(S.outdoor, allOpen, p).stuffyHours > 0;
+  if (crowded) S.best.plan = allOpen;
   const ms = Math.max(1, Math.round(performance.now() - t));
   $('#o-people').textContent = p.people;
   $('#o-size').textContent = `${p.volume} m³ (about ${Math.round(p.volume / 2.5)} m² of floor)`;
   $('#o-limit').textContent = `${p.limit.toLocaleString('en')} ppm CO₂`;
   $('#searchnote').textContent = `Best hours: fewest stuffy hours first, then the least PM2.5. Your browser searched all ${S.best.schedules.toLocaleString('en')} ways to open and shut 24 windows in ${ms} ms, skipping only branches that could not win.`;
+  if (crowded) $('#searchnote').textContent = 'Even with every window open, this room goes over your stuffy line, so no schedule can fix it. Best hours shows open all day, which keeps CO₂ lowest. Fewer people or a bigger room will help more.';
   if (S.mode === 'best') S.plan = S.best.plan.slice();
   render(S.mode === 'best');
 }
 
 // ---------- input ----------
-let paint = null, lastHour = 0;
+// On touch, wait for a sideways drag or a clean tap, so scrolling the page never moves a window.
+let paint = null, lastHour = 0, pending = null;
+const settle = () => { if (pending !== null) { const h = pending; pending = null; setHour(h, paint); } };
 const setHour = (h, v) => { if (S.plan[h] !== v) { S.plan[h] = v; S.mode = 'mine'; render(); } };
 facade.addEventListener('pointerdown', e => {
   const w = e.target.closest('.win');
@@ -160,17 +174,19 @@ facade.addEventListener('pointerdown', e => {
   if (e.target.hasPointerCapture?.(e.pointerId)) e.target.releasePointerCapture(e.pointerId);
   paint = S.plan[+w.dataset.h] ? 0 : 1;
   lastHour = +w.dataset.h;
-  setHour(lastHour, paint);
+  if (e.pointerType === 'mouse') setHour(lastHour, paint); else pending = lastHour;
 });
 addEventListener('pointermove', e => {
   if (paint === null) return;
   const w = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.win');
   if (!w) return;
   // A quick drag jumps over windows between two events, so fill in everything it passed.
+  if (+w.dataset.h !== lastHour) settle();
   const to = +w.dataset.h, step = Math.sign(to - lastHour);
   while (lastHour !== to) { lastHour += step; setHour(lastHour, paint); }
 });
-for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { paint = null; });
+addEventListener('pointerup', () => { settle(); paint = null; });
+addEventListener('pointercancel', () => { pending = null; paint = null; });
 // Enter and Space arrive as a click with no pointer behind it.
 facade.addEventListener('click', e => { const w = e.target.closest('.win'); if (w && e.detail === 0 && S.outdoor.length) setHour(+w.dataset.h, S.plan[+w.dataset.h] ? 0 : 1); });
 
