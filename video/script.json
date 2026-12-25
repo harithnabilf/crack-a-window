@@ -1,0 +1,16 @@
+{
+  "voice": "en-GB-SoniaNeural",
+  "rate": "+4%",
+  "lines": [
+    { "id": "01", "act": "intro", "text": "On the 7th of June 2023, wildfire smoke filled New York. Open the windows and smoke comes in. Keep them shut and the air goes stale.", "cap": "7 June 2023: wildfire smoke fills New York. Open the windows and smoke comes in. Keep them shut and the air goes stale." },
+    { "id": "02", "act": "open", "text": "These 24 windows are the hours of that day. Open them all, and fine particles indoors average about 57 micrograms.", "cap": "24 windows, 24 hours. Open them all: indoor PM2.5 averages about 57 µg/m³." },
+    { "id": "03", "act": "shut", "text": "Shut them all and that halves, to about 29. But with two people in the room, carbon dioxide passes the stuffy line for 22 of the 24 hours.", "cap": "Shut them all: about 29. But with two people inside, CO₂ passes the stuffy line for 22 of the 24 hours." },
+    { "id": "04", "act": "drag", "text": "Drag across the wall to open a few by hand. Both lines redraw as you go. Three open hours, and 16 are still stuffy.", "cap": "Drag to open a few by hand and both lines redraw. Three open hours, and 16 are still stuffy." },
+    { "id": "05", "act": "best", "text": "Now press Find the best hours. It searches every possible schedule, 16.7 million of them, right in the browser.", "cap": "Find the best hours: it searches every possible schedule, 16.7 million of them, in the browser." },
+    { "id": "06", "act": "result", "text": "The answer is six separate hours. None of the day is stuffy, and the average is about 39, against 57 with everything open.", "cap": "Six separate open hours. No stuffy hours, and an average of about 39, against 57 with everything open." },
+    { "id": "07", "act": "people", "text": "Add a third person, and the plan changes: now it needs 12 open hours.", "cap": "Add a third person and the plan changes: now it needs 12 open hours." },
+    { "id": "08", "act": "kl", "text": "Switch to Kuala Lumpur, and it plans from the live forecast for the next 24 hours.", "cap": "Kuala Lumpur: the live forecast for the next 24 hours." },
+    { "id": "09", "act": "limits", "text": "The forecast is modelled, not a sensor, and the room is one simple box. It is information, not medical advice.", "cap": "A modelled forecast, not a sensor, and one simple room. Information, not medical advice." }
+  ],
+  "end": { "seconds": 5, "text": "Crack a Window. Try it on your own city." }
+}

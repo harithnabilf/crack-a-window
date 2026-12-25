@@ -1,0 +1,1 @@
+{"name":"crack-a-window","private":true,"type":"module","scripts":{"test":"node --test"}}

@@ -1,0 +1,4 @@
+data/_*
+video/vo/
+video/out/
+node_modules/
