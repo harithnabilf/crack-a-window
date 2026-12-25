@@ -8,9 +8,9 @@ On a smoky day, which hours should you open your windows? Crack a Window shows t
 
 1. Pick a place: Kuala Lumpur (live forecast, the default), Delhi (live forecast), New York on 7 June 2023 (saved data from a wildfire smoke day), or search for any city.
 2. The sky behind each window is tinted by that hour's outdoor PM2.5.
-3. A place opens with its best schedule already on the wall. Drag across the windows, or use Tab and Enter, to open or shut hours yourself. The indoor PM2.5 and CO2 charts follow.
+3. The page starts with every window shut. Drag across the windows, or use Tab and Enter, to open or shut hours yourself. The indoor PM2.5 and CO2 charts follow.
 4. Set the number of people, the room size and your "stuffy" CO2 line. The defaults are 2 people, 80 m3 and 1200 ppm.
-5. Press "Find the best hours" to go back to the best schedule. The table compares it with yours, with open all day and with shut all day.
+5. Press "Find the best hours" to flip the wall to the best schedule. It then follows your changes to the room and place until you move a window yourself. The table compares it with yours, with open all day and with shut all day.
 
 ## The room model
 
@@ -67,7 +67,8 @@ They include a full check of all 16,777,216 schedules for the New York day, writ
 | `engine.js` | the room model and the search, no dependencies |
 | `data/samples.json` | saved PM2.5 series: New York, and a Kuala Lumpur forecast used only if the live one cannot be reached |
 | `test/` | tests for the engine |
-| `docs/` | the Devpost and YouTube text |
+| `docs/MODEL.md` | every number in the model, its source, and what the model leaves out |
+| `docs/` | also the Devpost and YouTube text |
 
 ## Data and credits
 
