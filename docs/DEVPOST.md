@@ -22,7 +22,7 @@ In some years, smoke from land and forest fires in the region brings haze to Mal
 
 Each window is one of the next 24 hours, and the sky behind it is tinted by that hour's outdoor PM2.5 forecast. You set the people, the room size and the CO₂ level you call stuffy. Kuala Lumpur loads first, and you can search for any city.
 
-"Find the best hours" gives the schedule with the fewest hours above your stuffy line, then the lowest average indoor PM2.5.
+"Find the best hours" gives the schedule with the fewest hours above your stuffy line, then the lowest average indoor PM2.5. If a room is so crowded that even open windows go over your line, it says so and shows open all day, because sealing that room would be bad advice. When the plan opens a window in smoky hours, it warns you to follow officials first.
 
 Try New York on 7 June 2023, a wildfire smoke day. With 2 people, 80 m³ and a 1200 ppm line, the model gives:
 
