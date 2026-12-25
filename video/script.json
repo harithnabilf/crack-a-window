@@ -1,8 +1,8 @@
 {
   "voice": "en-GB-SoniaNeural",
-  "rate": "+4%",
+  "rate": "+8%",
   "lines": [
-    { "id": "01", "act": "intro", "text": "On the 7th of June 2023, wildfire smoke filled New York. Open the windows and smoke comes in. Keep them shut and the air goes stale.", "cap": "7 June 2023: wildfire smoke fills New York. Open the windows and smoke comes in. Keep them shut and the air goes stale." },
+    { "id": "01", "act": "intro", "text": "On the 7th of June 2023, wildfire smoke filled New York. Open the windows and smoke comes in. Shut them and the air goes stale.", "cap": "7 June 2023: wildfire smoke fills New York. Open the windows and smoke comes in. Shut them and the air goes stale." },
     { "id": "02", "act": "open", "text": "These 24 windows are the hours of that day. Open them all, and fine particles indoors average about 57 micrograms.", "cap": "24 windows, 24 hours. Open them all: indoor PM2.5 averages about 57 µg/m³." },
     { "id": "03", "act": "shut", "text": "Shut them all and that halves, to about 29. But with two people in the room, carbon dioxide passes the stuffy line for 22 of the 24 hours.", "cap": "Shut them all: about 29. But with two people inside, CO₂ passes the stuffy line for 22 of the 24 hours." },
     { "id": "04", "act": "drag", "text": "Drag across the wall to open a few by hand. Both lines redraw as you go. Three open hours, and 16 are still stuffy.", "cap": "Drag to open a few by hand and both lines redraw. Three open hours, and 16 are still stuffy." },

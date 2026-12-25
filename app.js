@@ -6,7 +6,7 @@ const PLACES = {
   delhi: { name: 'Delhi, India', lat: 28.61, lon: 77.2 },
   nyc: { name: 'New York, 7 June 2023', archive: 'nyc' },
 };
-const S = { place: null, times: [], outdoor: [], plan: Array(24).fill(0), sim: null, best: null, mode: 'best', source: '' };
+const S = { place: null, times: [], outdoor: [], plan: Array(24).fill(0), sim: null, best: null, mode: 'mine', source: '' };
 
 // ---------- data ----------
 let samples;
@@ -47,7 +47,7 @@ async function loadPlace(place) {
       source = 'saved forecast from 25 Dec 2026, because the live one could not be reached';
     }
   }
-  Object.assign(S, { place: place.name, times: d.time, outdoor: d.pm2_5, source, mode: 'best' });
+  Object.assign(S, { place: place.name, times: d.time, outdoor: d.pm2_5, source });
   $('#where').textContent = `${place.name}: ${source}`;
   document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', PLACES[b.dataset.place] === place));
   labelWindows();
@@ -89,8 +89,8 @@ const params = () => ({ people: +$('#people').value, volume: +$('#size').value, 
 
 function planSentence(plan) {
   const st = openStretches(plan);
-  if (!st.length) return 'Keep the windows shut for all 24 hours.';
-  if (st.length === 1 && st[0][1] - st[0][0] === 24) return 'Keep the windows open for all 24 hours.';
+  if (!st.length) return S.sim.stuffyHours ? `Shut for all 24 hours: least smoke, but the air is stuffy for ${S.sim.stuffyHours} of them.` : 'Keep the windows shut for all 24 hours.';
+  if (st.length === 1 && st[0][1] - st[0][0] === 24) return 'Open for all 24 hours: fresh air, and all the smoke that comes with it.';
   const at = i => clock(hourOf(S.times[0]) + i);
   const list = st.map(([a, b]) => `${at(a)} to ${at(b)}`);
   return `Open ${list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list.at(-1) : list[0]}. Shut the rest.`;

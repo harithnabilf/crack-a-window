@@ -59,7 +59,7 @@ The forecast is modelled on a coarse grid, not measured on your street. This is 
 ## Everything used in this project
 
 - **Open-Meteo Air Quality API:** hourly PM2.5, live and archived. CC BY 4.0. The data comes from the Copernicus Atmosphere Monitoring Service (CAMS), run by ECMWF: the global model, plus the European model for places in Europe.
-- **Open-Meteo Geocoding API:** city search. CC BY 4.0.
+- **Open-Meteo Geocoding API:** city search. CC BY 4.0, with location data from GeoNames.
 - **Google Fonts:** Bricolage Grotesque.
 - **GitHub Pages:** hosting.
 - **Claude Code with AI agents:** wrote most of the code, copy and video under my direction and approval.

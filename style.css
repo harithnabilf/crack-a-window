@@ -43,9 +43,9 @@ form label { font-size: 14px; color: #d9ebe1; }
 .win b { display: block; font-weight: 600; font-size: clamp(9px, 1vw, 16px); margin-top: 10px; white-space: nowrap; }
 .win small { display: block; font-size: clamp(8px, .9vw, 14px); color: var(--soft); font-variant-numeric: tabular-nums; }
 
-#inside { margin-top: 10px; height: 34px; border-radius: 4px; overflow: hidden; position: relative; }
+#inside { margin-top: 4px; height: 30px; border-radius: 4px; overflow: hidden; position: relative; }
 #inside i { transition: background .4s; }
-#inside::after { content: "The air inside, same colours"; position: absolute; left: 10px; top: 5px; font-size: 15px; font-weight: 600; background: #ffffffd9; padding: 1px 8px; border-radius: 4px; }
+#insidecap { font-size: 15px; font-weight: 600; margin-top: 12px; }
 
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
 .actions button { border: 2px solid var(--shutter); background: transparent; padding: 10px 16px; border-radius: 6px; font-weight: 600; }

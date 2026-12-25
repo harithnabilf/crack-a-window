@@ -47,15 +47,15 @@ function assertMatchesBruteForce(outdoor, params, label) {
   return { ...got, n: outdoor.length };
 }
 
-test('bestPlan equals brute force on 24 seeded random days of 10 to 12 hours', t => {
+test('bestPlan equals brute force on 40 seeded random days of 10 to 12 hours', t => {
   const rnd = seeded(20261225), between = (lo, hi) => lo + (hi - lo) * rnd();
   const seen = [];
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 40; i++) {
     let level = between(5, 200);
     const outdoor = Array.from({ length: 10 + (i % 3) }, () => (level = Math.max(0, level + between(-40, 40))));
     const params = {
       people: 1 + Math.floor(rnd() * 6), volume: between(15, 120), limit: between(700, 1500),
-      achClosed: between(0.2, 0.9), achOpen: between(1.5, 6),
+      achClosed: between(0.1, 0.6), achOpen: between(0.8, 5),
       pClosed: between(0.5, 1), pOpen: between(0.85, 1), k: between(0.1, 0.8),
     };
     seen.push(assertMatchesBruteForce(outdoor, params, `case ${i}`));

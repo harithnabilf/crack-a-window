@@ -72,17 +72,17 @@ They include a full check of all 16,777,216 schedules for the New York day, writ
 ## Data and credits
 
 - PM2.5: [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api), CC BY 4.0, no key needed. The underlying data comes from the Copernicus Atmosphere Monitoring Service (CAMS), run by ECMWF: the global model, plus the European model for places in Europe.
-- City search: [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api), CC BY 4.0.
+- City search: [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api), CC BY 4.0, with location data from GeoNames.
 - Fonts: Google Fonts, Bricolage Grotesque.
 - Hosting: GitHub Pages.
 
 ## Limits
 
-- The outdoor numbers come from a model on a coarse grid, tens of kilometres across. They are not a sensor on your street.
+- The outdoor numbers come from a model, not a sensor on your street. Outside Europe the grid is about 45 km wide and the model works in 3-hour steps, so the hourly values between them are filled in by the API.
 - The room is one box with fixed air change rates. Wind, building height, other rooms, air purifiers, cooking and smoking are not modelled.
 - An hour counts as stuffy if CO2 is above the line at the end of that hour.
 - CO2 is used here as a sign of stale air. The stuffy line is your choice, not a medical limit.
-- The New York times are in UTC-5, as the API returned them. New York clocks were one hour ahead of that in June.
+- The New York times are in UTC-5, as the API returned them. New York clocks were one hour ahead of that in June, so the hour labelled 12 am was 1 am there.
 - Never shut a room tight with a charcoal, gas or kerosene burner running. Carbon monoxide can kill, and it is not modelled here.
 - This is information, not medical advice. In heavy smoke, follow your local health authority.
 
